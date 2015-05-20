@@ -14,9 +14,181 @@ In the following setup, we will follow instructions very similar to what is desc
 ### Master Node Setup:
 To incorporate Rancher networking, you will need to modify the docker daemon, specifically the docker0 interface to allocate a set of container IP that is within the larger Rancher network subnet (10.42.0.0/16 by default).  As long as an IP is within this subnet, Rancher will recognize this and automatically setup the IPSec tunnels and iptables rules required for container-to-container and host-to-container access across hosts.
 
-Step 1: Reconfigure Docker networking for Rancher.
+**Step 1: Reconfigure Docker networking for Rancher.**
 
+    vi /etc/default/docker
 
+Add the following for example to tell Docker to allocate an IP for this 10.42.1.1/24 to a container. 
 
+    DOCKER_OPTS="--bip=10.42.1.1/24"
 
+Since Docker already creates a bridge by default, you will need to remove it along with POSTROUTING iptables so Docker can re-create them with the new ip allocation range that has been configured.
 
+Execute the following to re-configure Docker:
+
+You may need to install the `bridge-utils` package for the `brctl` binary.  Skip the first step if you already have it.
+
+    sudo apt-get install bridge-utils
+
+    sudo service docker stop
+    sudo /sbin/ifconfig docker0 down
+    sudo brctl delbr docker0
+    sudo iptables -t nat -F POSTROUTING
+    sudo service docker start
+
+To make sure the bridge is correctly configured, execute the following:
+
+    ip addr show
+
+You should see something like this:
+
+    docker0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue state UP group default 
+    link/ether 56:84:7a:fe:97:99 brd ff:ff:ff:ff:ff:ff
+    inet 10.42.1.1/24 scope global docker0
+       valid_lft forever preferred_lft forever
+
+To make sure the iptables have correctly configured, execute the following:
+
+    sudo iptables -t nat -L -n
+
+You should see something like this:
+
+    Chain POSTROUTING (policy ACCEPT)
+    target     prot opt source               destination         
+    CATTLE_POSTROUTING  all  --  0.0.0.0/0            0.0.0.0/0           
+    MASQUERADE  all  --  10.42.1.0/24         0.0.0.0/0
+
+**Step 2: Install etcd for Kubernetes**
+
+Kubernetes requires etcd for the k8s api server to use.  
+Run:
+
+    docker run --net=host -d gcr.io/google_containers/etcd:2.0.9 /usr/local/bin/etcd --addr=127.0.0.1:4001 --bind-addr=0.0.0.0:4001 --data-dir=/var/etcd/data
+
+**Step 3: Install the k8s apiserver, scheduler, controller-manager, and kubelet.**
+
+We use the Kubernete supported Hypercube distro which includes all the above services and will launch them all for you.
+
+Run:
+    sudo docker run --net=host -d -v /var/run/docker.sock:/var/run/docker.sock  gcr.io/google_containers/hyperkube:v0.17.0 /hyperkube kubelet --api_servers=http://localhost:8080 --v=2 --address=0.0.0.0 --enable_server --hostname_override=127.0.0.1 --config=/etc/kubernetes/manifests-multi
+
+**Step 4: Install the master proxy service.**
+
+Run:
+    docker run -d --net=host --privileged gcr.io/google_containers/hyperkube:v0.17.0 /hyperkube proxy --master=http://127.0.0.1:8080 --v=2
+
+If you have successfully installed the services, a `docker ps` should look something like this:
+
+    CONTAINER ID        IMAGE                                        COMMAND                CREATED             STATUS              PORTS                                          NAMES                 
+    2058f0664deb        gcr.io/google_containers/pause:0.8.0         "/pause"               24 hours ago        Up 24 hours                                                        k8s_POD.ef28e851_nginx-7qrwm_default_f00771f1-fe7c-11e4-bbfa-04015184dd01_f512bead                       
+    5d9b1d5475fe        gcr.io/google_containers/hyperkube:v0.17.0   "/hyperkube proxy --   25 hours ago        Up 25 hours                                                        e1d2cf0b-4a46-4374-a382-bf9b05735abd                                                                     
+    61442f2c151f        gcr.io/google_containers/hyperkube:v0.17.0   "/hyperkube controll   25 hours ago        Up 25 hours                                                        k8s_controller-manager.33f83d43_k8s-master-127.0.0.1_default_5be54b3db414e705321dcb3869fcc859_cf40768d   
+    694baed84af9        gcr.io/google_containers/hyperkube:v0.17.0   "/hyperkube schedule   25 hours ago        Up 25 hours                                                        k8s_scheduler.509f29c9_k8s-master-127.0.0.1_default_5be54b3db414e705321dcb3869fcc859_53dc5e38            
+    411c98e11f23        gcr.io/google_containers/hyperkube:v0.17.0   "/hyperkube apiserve   25 hours ago        Up 25 hours                                                        k8s_apiserver.7605448f_k8s-master-127.0.0.1_default_5be54b3db414e705321dcb3869fcc859_bbfb8477            
+    7ecd39018bc5        gcr.io/google_containers/hyperkube:v0.17.0   "/hyperkube kubelet    25 hours ago        Up 25 hours                                                        dd96c9b0-f1f0-44d3-8b54-5407e7983700                                                                     
+    a27ba54637fb        gcr.io/google_containers/etcd:2.0.9          "/usr/local/bin/etcd   25 hours ago        Up 25 hours                                                        57f923c3-bfd5-48f9-bfb0-01d0e8696f0d     
+
+**Step 5: Test it!**
+
+At this point, you should have a functioning one node cluster.  To test it out, you can download the binaries ([OS X](http://storage.googleapis.com/kubernetes-release/release/v0.17.0/bin/darwin/amd64/kubectl)) ([linux](http://storage.googleapis.com/kubernetes-release/release/v0.17.0/bin/linux/amd64/kubectl))
+
+Let's assume going forward, the master node ip is ${MASTER_IP}
+
+To list your nodes:
+    
+    ./kubectl -s "${MASTER_IP}:8080" get nodes
+
+You should see:
+    
+    NAME            LABELS    STATUS
+    127.0.0.1       <none>    Ready
+
+### Minion Node Setup:
+Now, let's add a minion to this setup.
+
+**Step 1: Reconfigure Docker networking for Rancher.**
+
+Follow the same directions as above to setup the Docker daemon.  However, make sure your ip allocation space is different so we do not hit a ip conflict.  For example, use `--bips=10.42.2.1/24`.
+
+**Step 2: Install the minion kubelet**
+
+This should be very similar to setting up the Hypercube distro for master except we point it to the `${MASTER_IP}` API server.  We will also refer to the minion ip as `${NODE_IP}`.  Make sure you replace the variables below with the correct host IPs.
+
+    sudo docker run --net=host -d -v /var/run/docker.sock:/var/run/docker.sock  gcr.io/google_containers/hyperkube:v0.17.0 /hyperkube kubelet --api_servers=http://${MASTER_IP}:8080 --v=2 --address=0.0.0.0 --enable_server --hostname_override=${NODE_IP}
+
+**Step 3: Install the minion proxy**
+
+Again, make sure you replace the following command with the right host IP.
+
+    sudo docker run -d --net=host --privileged gcr.io/google_containers/hyperkube:v0.17.0 /hyperkube proxy --master=http://${MASTER_IP}:8080 --v=2
+
+If you have successfully installed the services, a `docker ps` should look something like this:
+
+    CONTAINER ID        IMAGE                                        COMMAND                CREATED             STATUS              PORTS                                          NAMES      
+    16240b5a5ca1        gcr.io/google_containers/hyperkube:v0.17.0   "/hyperkube proxy --   25 hours ago        Up 25 hours                                                        52507ae1-9566-45ce-8a94-5b42bc98c730                                                   
+    d14c662625e1        gcr.io/google_containers/hyperkube:v0.17.0   "/hyperkube kubelet    25 hours ago        Up 25 hours                                                        8a0aa857-eb6f-4ec7-891e-ad8b221abd8c
+
+**Step 4: Add the node to your k8s cluster**
+
+On the machine where you have installed kubectl, create a file named `node.yaml` and add the following content:
+
+    apiVersion: v1beta3
+    kind: Node
+    metadata:
+      name: ${NODE_IP}
+    spec:
+      externalID: ${NODE_IP}
+    status:
+      # Fill in appropriate values below
+      capacity:
+        cpu: "1"
+        memory: 3Gi
+
+Now add it to cluster by running:
+
+    ./kubectl -s "${MASTER_IP}:8080" create -f node.yaml
+
+Now, let's list the nodes:
+
+    ./kubectl -s "${MASTER_IP}:8080" get nodes
+
+You should see:
+
+    NAME            LABELS    STATUS
+    127.0.0.1       <none>    Ready
+    ${NODE_IP}      <none>    Ready
+
+### Adding a simple service
+
+Let's add a simple nginx container.  The following command will create 2 pods, each running a single nginx container and a replication controller with a scale of 2.
+
+    kubectl -s http://{MASTER_IP}:8080 run-container nginx --image=nginx --port=80 --replicas=2
+
+Now, let's expose it as a service:
+
+    kubectl -s http://{MASTER_IP}:8080 expose rc nginx --port=80
+
+It should return:
+
+    NAME      LABELS    SELECTOR              IP          PORT(S)
+    nginx     <none>    run-container=nginx   ${SERVICE_IP}   80/TCP
+
+You can now hit the ${SERVICE_IP} from either host (master or minion):
+
+    curl ${SERVICE_IP}
+
+### Configure Rancher LB to the service IP.
+
+Unfortunately, that ${SERVICE_IP} is not accessible to anywhere other than the host or containers within the host.  To make it accessible outside, we can leverage Rancher's LB to do so.  To do that, log into your Rancher UI and do the following:
+
+- Go to Balancing->Balancers
+- Select "Add Load Balancer"
+- Choose a "Name"
+- Select any host
+- Under "Targets", select "Add External IP Address"
+- Enter ${SERVICE_IP}
+- Under "Listeners", add 80/HTTP for "Source" and 80/HTTP for "Target"
+- Click "Create"
+- Once completed, you will be able to hit the LB IP from a browser to see the ngnix demo!
+
+## Features
