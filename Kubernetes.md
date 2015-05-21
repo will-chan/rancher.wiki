@@ -164,11 +164,11 @@ You should see:
 
 Let's add a simple nginx container.  The following command will create 2 pods, each running a single nginx container and a replication controller with a scale of 2.
 
-    kubectl -s http://{MASTER_IP}:8080 run-container nginx --image=nginx --port=80 --replicas=2
+    kubectl -s "http://{MASTER_IP}:8080" run-container nginx --image=nginx --port=80 --replicas=2
 
 Now, let's expose it as a service:
 
-    kubectl -s http://{MASTER_IP}:8080 expose rc nginx --port=80
+    kubectl -s "http://{MASTER_IP}:8080" expose rc nginx --port=80
 
 It should return:
 
