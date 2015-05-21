@@ -192,3 +192,23 @@ Unfortunately, that ${SERVICE_IP} is not accessible to anywhere other than the h
 - Once completed, you will be able to hit the LB IP from a browser to see the ngnix demo!
 
 ## Features
+
+As you probably noticed, a lot of this is manual and requires many steps to manage this.  The following are features/ideas/fixes that we should implement to make this end-to-end experience good.
+
+### Features
+
+- Add ability to specify your own custom CIDR block for your managed network per project.  It's currently hardcoded to 10.42.0.0/16.
+- Add ability for users to allocate/reserve a subnet of the main CIDR block for use on configuration per host.
+- Add ability (the Rancher agent?) to automatically query for this subset, configure Docker, and restart it.  I know this can be easily done with RancherOS given we have a system-docker to do this.  This would also solve our single IP per container problem and allows us to better support native docker apps that uses docker inspect to find the container IP.
+- Add List View for containers.  Unfortunately, with a native docker experience, the only way I can really tell what a container is running is via the image name + cmd.  Neither is shown in our "Host View" so it forces me to click into each container to figure out what is really running on that host.
+- Somehow integrate with k8s API server so we can figure out what the portal/service IP are?  Right now, I have to kubectl get services to find the IP, and then add it to our LB.
+- Create a Rancher Compose with the following:
+  * Sidekick a k8s-master(hypercube) and k8s-master-proxy and have it launch on a host with label: host=k8smaster
+  * Sidekick a k8s-minion(hypercube) and k8x-minion-proxy and have it launched on hosts with label: host=k8sminion
+    * Apply the "Global" option to this so that every new host that gets labeled with "host=k8sminion", Rancher will automatically launch a minion and proxy on it.
+- Create a Rancher UI on top of k8s API?  The current k8s UI is very limited.
+
+### Bug Fixes
+
+- Fix native docker interface to account for IP changes upon a container restart.  This may not affect k8s but the Rancher will not reflect the true IP of the container. [WIP]
+- Add docker networking support (--net=host, etc).  Without this, you won't be able to use Rancher create commands or Rancher Services to launch k8s. [WIP]
