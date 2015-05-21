@@ -70,11 +70,13 @@ Run:
 We use the Kubernete supported Hypercube distro which includes all the above services and will launch them all for you.
 
 Run:
+    
     sudo docker run --net=host -d -v /var/run/docker.sock:/var/run/docker.sock  gcr.io/google_containers/hyperkube:v0.17.0 /hyperkube kubelet --api_servers=http://localhost:8080 --v=2 --address=0.0.0.0 --enable_server --hostname_override=127.0.0.1 --config=/etc/kubernetes/manifests-multi
 
 **Step 4: Install the master proxy service.**
 
 Run:
+    
     docker run -d --net=host --privileged gcr.io/google_containers/hyperkube:v0.17.0 /hyperkube proxy --master=http://127.0.0.1:8080 --v=2
 
 If you have successfully installed the services, a `docker ps` should look something like this:
