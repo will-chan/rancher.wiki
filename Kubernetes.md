@@ -18,7 +18,7 @@ To incorporate Rancher networking, you will need to modify the Docker daemon, sp
 
     vi /etc/default/docker
 
-Add the following for example to tell Docker to allocate an IP for this 10.42.1.1/24 to a container. 
+Add the following, for example, to tell Docker to allocate an IP from the 10.42.1.1/24 subnet to a container. 
 
     DOCKER_OPTS="--bip=10.42.1.1/24"
 
