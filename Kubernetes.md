@@ -110,7 +110,7 @@ Now, let's add a minion to this setup.
 
 **Step 1: Reconfigure Docker networking for Rancher.**
 
-Follow the same directions as above to setup the Docker daemon.  However, make sure your ip allocation space is different so we do not hit a ip conflict.  For example, use `--bips=10.42.2.1/24`.
+Follow the same directions as above to setup the Docker daemon.  However, make sure your IP allocation space is different so we do not hit an IP conflict.  For example, use `--bips=10.42.2.1/24`.
 
 **Step 2: Install the minion kubelet**
 
