@@ -22,7 +22,7 @@ Add the following, for example, to tell Docker to allocate an IP from the 10.42.
 
     DOCKER_OPTS="--bip=10.42.1.1/24"
 
-Since Docker already creates a bridge by default, you will need to remove it along with POSTROUTING iptables so Docker can re-create them with the new ip allocation range that has been configured.
+Since Docker already creates the docker0 bridge by default, you will need to remove it along with POSTROUTING iptables so Docker can re-create them with the new ip allocation range that has been configured.
 
 Execute the following to re-configure Docker:
 
