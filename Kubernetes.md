@@ -92,7 +92,7 @@ If you have successfully installed the services, a `docker ps` should look somet
 
 **Step 5: Test it!**
 
-At this point, you should have a functioning one node cluster.  To test it out, you can download the binaries ([OS X](http://storage.googleapis.com/kubernetes-release/release/v0.17.0/bin/darwin/amd64/kubectl)) ([linux](http://storage.googleapis.com/kubernetes-release/release/v0.17.0/bin/linux/amd64/kubectl))
+At this point, you should have a functioning one node cluster.  To test it out, you can download the kubectl binaries ([OS X](http://storage.googleapis.com/kubernetes-release/release/v0.17.0/bin/darwin/amd64/kubectl)) ([linux](http://storage.googleapis.com/kubernetes-release/release/v0.17.0/bin/linux/amd64/kubectl))
 
 Let's assume going forward, the master node ip is ${MASTER_IP}
 
