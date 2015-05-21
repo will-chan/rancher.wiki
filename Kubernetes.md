@@ -98,7 +98,7 @@ Let's assume going forward, the master node ip is ${MASTER_IP}
 
 To list your nodes:
     
-    ./kubectl -s "${MASTER_IP}:8080" get nodes
+    ./kubectl -s "http://${MASTER_IP}:8080" get nodes
 
 You should see:
     
