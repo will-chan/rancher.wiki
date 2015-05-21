@@ -148,11 +148,11 @@ On the machine where you have installed kubectl, create a file named `node.yaml`
 
 Now add it to cluster by running:
 
-    ./kubectl -s "${MASTER_IP}:8080" create -f node.yaml
+    ./kubectl -s "http://${MASTER_IP}:8080" create -f node.yaml
 
 Now, let's list the nodes:
 
-    ./kubectl -s "${MASTER_IP}:8080" get nodes
+    ./kubectl -s "http://${MASTER_IP}:8080" get nodes
 
 You should see:
 
