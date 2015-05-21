@@ -203,7 +203,7 @@ As you probably noticed, a lot of this is manual and requires many steps to mana
 - Add ability for users to allocate/reserve a subnet of the main CIDR block for use on configuration per host.
 - Add ability (the Rancher agent?) to automatically query for this subset, configure Docker, and restart it.  I know this can be easily done with RancherOS given we have a system-docker to do this.  This would also solve our single IP per container problem and allows us to better support native docker apps that uses docker inspect to find the container IP.
 - Add List View for containers.  Unfortunately, with a native docker experience, the only way I can really tell what a container is running is via the image name + cmd.  Neither is shown in our "Host View" so it forces me to click into each container to figure out what is really running on that host.
-- Somehow integrate with k8s API server so we can figure out what the portal/service IP are?  Right now, I have to kubectl get services to find the IP, and then add it to our LB.
+- Somehow integrate with k8s API server so we can figure out what the portal/service IP are.  Right now, I have to kubectl get services to find the IP, and then add it to our LB.
 - Create a Rancher Compose with the following:
   * Sidekick a k8s-master(hypercube) and k8s-master-proxy and have it launch on a host with label: host=k8smaster
   * Sidekick a k8s-minion(hypercube) and k8x-minion-proxy and have it launched on hosts with label: host=k8sminion
