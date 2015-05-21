@@ -1,7 +1,7 @@
 # Kubernetes
 
 ## Installing Kubernetes on Rancher
-The following are the steps to install Kubernetes on Rancher using Rancher's managed network to allow container-to-container and host-to-container access across hosts.  The installation can be done via Rancher container creation, Rancher service creation, or native docker run commands.
+The following are the steps to install Kubernetes on Rancher using Rancher's managed network to allow container-to-container and host-to-container access across hosts.  The installation can be done using native docker run commands, and can be done via Rancher container create or service create when a few more fixes have been added in.  See below.
 
 ## Setup
 Assumptions:
