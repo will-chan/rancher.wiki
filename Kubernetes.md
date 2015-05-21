@@ -12,7 +12,7 @@ Assumptions:
 In the following setup, we will follow instructions very similar to what is described here https://github.com/GoogleCloudPlatform/kubernetes/blob/master/docs/getting-started-guides/docker-multinode.md except we will replace flannel with Rancher networking.
 
 ### Master Node Setup:
-To incorporate Rancher networking, you will need to modify the docker daemon, specifically the docker0 interface to allocate a set of container IP that is within the larger Rancher network subnet (10.42.0.0/16 by default).  As long as an IP is within this subnet, Rancher will recognize this and automatically setup the IPSec tunnels and iptables rules required for container-to-container and host-to-container access across hosts.
+To incorporate Rancher networking, you will need to modify the Docker daemon, specifically the docker0 interface to allocate a set of container IP that is within the larger Rancher network subnet (10.42.0.0/16 by default).  As long as an IP is within this subnet, Rancher will recognize this and automatically setup the IPSec tunnels and iptables rules required for container-to-container and host-to-container access across hosts.
 
 **Step 1: Reconfigure Docker networking for Rancher.**
 
