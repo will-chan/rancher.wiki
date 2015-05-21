@@ -114,7 +114,7 @@ Follow the same directions as above to setup the Docker daemon.  However, make s
 
 **Step 2: Install the minion kubelet**
 
-This should be very similar to setting up the Hypercube distro for master except we point it to the `${MASTER_IP}` API server.  We will also refer to the minion ip as `${NODE_IP}`.  Make sure you replace the variables below with the correct host IPs.
+This should be very similar to setting up the Hypercube distro for master except we point it to the `${MASTER_IP}` API server.  We will also refer to the minion IP as `${NODE_IP}`.  Make sure you replace the variables below with the correct host IPs.
 
     sudo docker run --net=host -d -v /var/run/docker.sock:/var/run/docker.sock  gcr.io/google_containers/hyperkube:v0.17.0 /hyperkube kubelet --api_servers=http://${MASTER_IP}:8080 --v=2 --address=0.0.0.0 --enable_server --hostname_override=${NODE_IP}
 
