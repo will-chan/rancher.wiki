@@ -209,6 +209,8 @@ As you probably noticed, a lot of this is manual and requires many steps to mana
   * Sidekick a k8s-minion(hypercube) and k8x-minion-proxy and have it launched on hosts with label: host=k8sminion
     * Apply the "Global" option to this so that every new host that gets labeled with "host=k8sminion", Rancher will automatically launch a minion and proxy on it.
 - Create a Rancher UI on top of k8s API?  The current k8s UI is very limited.
+- Need a way to add order to launching of services as some services require other services to be launched first.  For example, Kubernetes minions needs the master node IP before starting.
+- Need a way to create variables within Compose so they can be replaced with valid values.  For example, the current Compose template for k8s is hardcoded with server IPs.  That means, it cannot be re-useable if the service IP changes.
 
 ### Bug Fixes
 
